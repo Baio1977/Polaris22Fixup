@@ -1,3 +1,5 @@
+[![CI](https://github.com/Baio1977/Polaris22Fixup/actions/workflows/CI.yml/badge.svg)](https://github.com/Baio1977/Polaris22Fixup/actions/workflows/CI.yml)
+
 <br>
 
 <a href="https://github.com/Baio1977">
@@ -9,8 +11,6 @@
 <a href="https://paypal.me/Baio1977">
   <img src="https://img.shields.io/badge/PayPal-Supportami-informational?style=for-the-badge&logo=paypal&logoColor=white&color=00457C" alt="PayPal" />
 </a>
-
-[![CI](https://github.com/Baio1977/Polaris22Fixup/actions/workflows/CI.yml/badge.svg)](https://github.com/Baio1977/Polaris22Fixup/actions/workflows/CI.yml)
 
 Polaris22 Driver Fixup
 ======================
