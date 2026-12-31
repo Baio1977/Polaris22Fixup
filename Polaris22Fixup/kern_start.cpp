@@ -96,8 +96,6 @@ static const char kAmdBronzeMtlDriverPath[kPathMaxLen] = "/System/Library/Extens
 
 static const char kDyldCachePath[kPathMaxLen] = "/private/var/db/dyld/dyld_shared_cache_x86_64h";
 
-static const char kBigSurDyldCachePath[kPathMaxLen] = "/System/Library/dyld/dyld_shared_cache_x86_64h";
-
 static const char *kAmdRadeonX4000HwLibsPath[] { "/System/Library/Extensions/AMDRadeonX4000HWServices.kext/Contents/PlugIns/AMDRadeonX4000HWLibs.kext/Contents/MacOS/AMDRadeonX4000HWLibs" };
 
 static const char *kAmdRadeonX4000Path[] { "/System/Library/Extensions/AMDRadeonX4000.kext/Contents/MacOS/AMDRadeonX4000" };
@@ -108,9 +106,11 @@ enum {
 };
 
 static KernelPatcher::KextInfo kAMDHWLibsInfo[] = {
-    [kAmdRadeonX4000] = { "com.apple.kext.AMDRadeonX4000", kAmdRadeonX4000Path, arrsize(kAmdRadeonX4000Path), {true}, {}, KernelPatcher::KextInfo::Unloaded },
-    [kAmdRadeonX4000HwLibs] = { "com.apple.kext.AMDRadeonX4000HWLibs", kAmdRadeonX4000HwLibsPath, arrsize(kAmdRadeonX4000HwLibsPath), {true}, {}, KernelPatcher::KextInfo::Unloaded },
+    { "com.apple.kext.AMDRadeonX4000", kAmdRadeonX4000Path, arrsize(kAmdRadeonX4000Path), {true}, {}, KernelPatcher::KextInfo::Unloaded },
+    { "com.apple.kext.AMDRadeonX4000HWLibs", kAmdRadeonX4000HwLibsPath, arrsize(kAmdRadeonX4000HwLibsPath), {true}, {}, KernelPatcher::KextInfo::Unloaded },
 };
+
+static_assert(kAmdRadeonX4000 == 0 && kAmdRadeonX4000HwLibs == 1, "kAMDHWLibsInfo order must match the enum");
 
 static mach_vm_address_t orig_cs_validate {};
 static mach_vm_address_t orig_getHardwareInfo {};
@@ -221,7 +221,7 @@ static void patched_cs_validate_page(vnode_t vp,
 
 static int patched_getHardwareInfo(void *obj, uint16_t *hwInfo) {
     int ret = FunctionCast(patched_getHardwareInfo, orig_getHardwareInfo)(obj, hwInfo);
-    DBGLOG(MODULE_SHORT, "AMDRadeonX4000_AMDAccelDevice::getHardwareInfo: return 0x%08X");
+    DBGLOG(MODULE_SHORT, "AMDRadeonX4000_AMDAccelDevice::getHardwareInfo: return 0x%08X", ret);
     if (ret == 0) {
         SYSLOG(MODULE_SHORT, "getHardwareInfo: deviceId = 0x%x", *hwInfo);
         *hwInfo = kEllesmereDeviceId;
@@ -238,35 +238,23 @@ static void pluginStart() {
     if (getKernelVersion() < KernelVersion::BigSur) {
         error = lilu.onPatcherLoad([](void *user, KernelPatcher &patcher){
             DBGLOG(MODULE_SHORT, "patching cs_validate_range");
-            mach_vm_address_t kern = patcher.solveSymbol(KernelPatcher::KernelID, "_cs_validate_range");
-            
-            if (patcher.getError() == KernelPatcher::Error::NoError) {
-                orig_cs_validate = patcher.routeFunctionLong(kern, reinterpret_cast<mach_vm_address_t>(patched_cs_validate_range), true, true);
-                
-                if (patcher.getError() != KernelPatcher::Error::NoError) {
-                    SYSLOG(MODULE_SHORT, "failed to hook _cs_validate_range");
-                } else {
-                    DBGLOG(MODULE_SHORT, "hooked cs_validate_range");
-                }
+            KernelPatcher::RouteRequest request("_cs_validate_range", patched_cs_validate_range, orig_cs_validate);
+            if (patcher.routeMultipleLong(KernelPatcher::KernelID, &request, 1)) {
+                DBGLOG(MODULE_SHORT, "hooked cs_validate_range");
             } else {
-                SYSLOG(MODULE_SHORT, "failed to find _cs_validate_range");
+                SYSLOG(MODULE_SHORT, "failed to hook _cs_validate_range: %d", patcher.getError());
+                patcher.clearError();
             }
         });
     } else { // >= macOS 11
         error = lilu.onPatcherLoad([](void *user, KernelPatcher &patcher){
             DBGLOG(MODULE_SHORT, "patching cs_validate_page");
-            mach_vm_address_t kern = patcher.solveSymbol(KernelPatcher::KernelID, "_cs_validate_page");
-            
-            if (patcher.getError() == KernelPatcher::Error::NoError) {
-                orig_cs_validate = patcher.routeFunctionLong(kern, reinterpret_cast<mach_vm_address_t>(patched_cs_validate_page), true, true);
-                
-                if (patcher.getError() != KernelPatcher::Error::NoError) {
-                    SYSLOG(MODULE_SHORT, "failed to hook _cs_validate_page");
-                } else {
-                    DBGLOG(MODULE_SHORT, "hooked cs_validate_page");
-                }
+            KernelPatcher::RouteRequest request("_cs_validate_page", patched_cs_validate_page, orig_cs_validate);
+            if (patcher.routeMultipleLong(KernelPatcher::KernelID, &request, 1)) {
+                DBGLOG(MODULE_SHORT, "hooked cs_validate_page");
             } else {
-                SYSLOG(MODULE_SHORT, "failed to find _cs_validate_page");
+                SYSLOG(MODULE_SHORT, "failed to hook _cs_validate_page: %d", patcher.getError());
+                patcher.clearError();
             }
         });
     }

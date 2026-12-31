@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased (dev)
+
+- Standardized against Lilu 1.7.3 / current MacKernelSDK: `_cs_validate_*` hooks now use `RouteRequest` + `routeMultipleLong` (the deprecated `routeFunctionLong` is gone), as WhateverGreen does.
+- Minimum Lilu raised to 1.7.3; `CURRENT_PROJECT_VERSION` now follows `MODULE_VERSION`.
+- Removed C99 designators and an unused variable; fixed a broken `getHardwareInfo` debug log.
+- Patch patterns and behavior are unchanged from 1.4.0.
+
+<details><summary>Italiano</summary>
+
+- Standardizzato su Lilu 1.7.3 / MacKernelSDK attuale: gli hook `_cs_validate_*` usano `RouteRequest` + `routeMultipleLong` (rimosso `routeFunctionLong` deprecato), come WhateverGreen.
+- Lilu minimo portato a 1.7.3; `CURRENT_PROJECT_VERSION` segue `MODULE_VERSION`.
+- Rimossi designatori C99 e una variabile inutilizzata; corretto il log debug di `getHardwareInfo`.
+- Pattern e comportamento invariati rispetto alla 1.4.0.
+
+</details>
+
 ## 1.4.0 (stable, known working)
 
 - Added the macOS 15 (Sequoia) Metal driver pattern.
