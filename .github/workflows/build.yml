@@ -23,6 +23,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Bootstrap dependencies
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: ./scripts/bootstrap.sh
 
       - name: Read version

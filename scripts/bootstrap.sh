@@ -9,7 +9,7 @@ if [ ! -d MacKernelSDK ]; then
 fi
 
 if [ ! -d Lilu.kext ]; then
-  url=$(curl -fsSL https://api.github.com/repos/acidanthera/Lilu/releases/latest \
+  url=$(curl -fsSL ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} https://api.github.com/repos/acidanthera/Lilu/releases/latest \
     | grep -o '"browser_download_url": *"[^"]*DEBUG[^"]*\.zip"' | head -1 | cut -d'"' -f4)
   mkdir -p .deps
   curl -fsSL -o .deps/Lilu.zip "$url"
