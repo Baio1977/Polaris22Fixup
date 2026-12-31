@@ -36,6 +36,9 @@ jobs:
       - name: Build
         run: xcodebuild -project Polaris22Fixup.xcodeproj -configuration Release CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" build
 
+      - name: Build Debug
+        run: xcodebuild -project Polaris22Fixup.xcodeproj -configuration Debug CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" build
+
       - name: Static analysis
         if: github.ref == 'refs/heads/dev'
         run: xcodebuild -project Polaris22Fixup.xcodeproj -configuration Release CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" analyze
@@ -43,7 +46,8 @@ jobs:
       - name: Package
         run: |
           mkdir -p out
-          (cd build/Release && zip -qry "$GITHUB_WORKSPACE/out/Polaris22Fixup-${{ steps.ver.outputs.version }}.zip" Polaris22Fixup.kext)
+          (cd build/Release && zip -qry "$GITHUB_WORKSPACE/out/Polaris22Fixup-${{ steps.ver.outputs.version }}-RELEASE.zip" Polaris22Fixup.kext)
+          (cd build/Debug && zip -qry "$GITHUB_WORKSPACE/out/Polaris22Fixup-${{ steps.ver.outputs.version }}-DEBUG.zip" Polaris22Fixup.kext)
 
       - name: Pre-release (dev)
         if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
