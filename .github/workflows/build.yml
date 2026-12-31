@@ -1,0 +1,66 @@
+name: Build
+
+on:
+  push:
+    branches: [dev, main]
+    paths:
+      - 'Polaris22Fixup/**'
+      - 'Polaris22Fixup.xcodeproj/**'
+  pull_request:
+    paths:
+      - 'Polaris22Fixup/**'
+      - 'Polaris22Fixup.xcodeproj/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bootstrap dependencies
+        run: ./scripts/bootstrap.sh
+
+      - name: Read version
+        id: ver
+        run: |
+          v=$(grep -m1 'MODULE_VERSION = ' Polaris22Fixup.xcodeproj/project.pbxproj | sed 's/.*= \(.*\);/\1/')
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: xcodebuild -project Polaris22Fixup.xcodeproj -configuration Release CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" build
+
+      - name: Static analysis
+        if: github.ref == 'refs/heads/dev'
+        run: xcodebuild -project Polaris22Fixup.xcodeproj -configuration Release CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" analyze
+
+      - name: Package
+        run: |
+          mkdir -p out
+          (cd build/Release && zip -qry "$GITHUB_WORKSPACE/out/Polaris22Fixup-${{ steps.ver.outputs.version }}.zip" Polaris22Fixup.kext)
+
+      - name: Pre-release (dev)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          series="${{ steps.ver.outputs.version }}"
+          n=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 500 --json tagName -q '.[].tagName' | grep -c "^pre-$series\." || true)
+          tag="pre-$series.$((n+1))"
+          printf 'Pre-release %s for testing. Built from `%s`.\n\n<details><summary>Italiano</summary>\n\nPre-release %s per i test. Compilata da `%s`.\n\n</details>\n' "$tag" "${GITHUB_SHA::7}" "$tag" "${GITHUB_SHA::7}" > notes.md
+          gh release create "$tag" out/*.zip --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --prerelease --title "$tag" --notes-file notes.md
+
+      - name: Release (main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="V${{ steps.ver.outputs.version }}"
+          printf 'Official release %s. See CHANGELOG.md for details.\n\n<details><summary>Italiano</summary>\n\nRelease ufficiale %s. Vedi CHANGELOG.md per i dettagli.\n\n</details>\n' "$tag" "$tag" > notes.md
+          gh release create "$tag" out/*.zip --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md

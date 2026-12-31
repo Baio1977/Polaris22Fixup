@@ -1,3 +1,5 @@
+[![CI](https://github.com/Baio1977/Polaris22Fixup/actions/workflows/CI.yml/badge.svg)](https://github.com/Baio1977/Polaris22Fixup/actions/workflows/CI.yml)
+
 Polaris22 Driver Fixup
 ======================
 This KEXT fixes known graphics issues with Polaris22/VegaM on OSX. Only tested/supported on 10.14+.
@@ -7,7 +9,7 @@ This KEXT fixes known graphics issues with Polaris22/VegaM on OSX. Only tested/s
 
 ## Installation
 
-* You need Lilu 1.3.8 or newer as older versions had incompatibilities
+* You need Lilu 1.7.2 or newer
 * Install the KEXT along with Lilu
 
 ## Implementation

@@ -1,0 +1,11 @@
+.DS_Store
+xcuserdata/
+*.xcuserstate
+build/
+DerivedData/
+*.kext
+*.zip
+# Dependencies downloaded by scripts/bootstrap.sh
+MacKernelSDK/
+Lilu.kext/
+.deps/

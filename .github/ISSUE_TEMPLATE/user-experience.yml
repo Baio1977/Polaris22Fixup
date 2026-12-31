@@ -1,0 +1,10 @@
+name: User experience
+description: Share how it works on your system
+labels: [user-experience]
+body:
+  - type: textarea
+    id: report
+    attributes:
+      label: Your experience (hardware, macOS, result)
+    validations:
+      required: true
