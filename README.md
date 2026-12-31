@@ -11,8 +11,8 @@ Lilu plugin (KEXT) that fixes known graphics issues with Polaris22/VegaM on macO
 
 | Channel | Version | Where |
 |---|---|---|
-| Stable | none yet | [Releases](https://github.com/Baio1977/Polaris22Fixup/releases) (`V<version>`) |
-| In development | 1.4.0 | `dev` branch, pre-releases `pre-1.4.0.N` |
+| Stable | 1.4.0 (known working) | [Releases](https://github.com/Baio1977/Polaris22Fixup/releases) (`V1.4.0`) |
+| In development | none | `dev` branch, pre-releases `pre-<version>.N` |
 
 <details><summary>What's new in 1.4.0</summary>
 

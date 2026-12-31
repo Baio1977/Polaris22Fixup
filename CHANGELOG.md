@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.4.0 (in development)
+## 1.4.0 (stable, known working)
 
 - Added the macOS 15 (Sequoia) Metal driver pattern.
 - Extended the supported range up to macOS 26 (Tahoe).
