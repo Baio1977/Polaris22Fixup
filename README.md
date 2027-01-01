@@ -11,13 +11,14 @@ Lilu plugin (KEXT) that fixes known graphics issues with Polaris22/VegaM on macO
 
 | Channel | Version | Where |
 |---|---|---|
-| Stable | 1.4.0 (known working) | [Releases](https://github.com/Baio1977/Polaris22Fixup/releases) (`V1.4.0`) |
+| Stable | 2.0.0 (verified on Tahoe 26.7.5) | [Releases](https://github.com/Baio1977/Polaris22Fixup/releases) (`V2.0.0`) |
 | In development | none | `dev` branch, pre-releases `pre-<version>.N` |
 
-<details><summary>What's new in 1.4.0</summary>
+<details><summary>What's new in 2.0.0</summary>
 
-* Added the macOS 15 (Sequoia) pattern and support up to macOS 26 (Tahoe).
-* Requires Lilu 1.7.2 or newer.
+* Aligned with Lilu 1.7.3 / current MacKernelSDK; requires Lilu 1.7.3 or newer.
+* Patch behavior unchanged from 1.4.0 (macOS Mojave to 26 Tahoe).
+* Build tag embedded in the kext and logged at boot.
 * Repository now uses a bootstrap script instead of a git submodule, with automatic CI releases.
 
 See [CHANGELOG.md](CHANGELOG.md).

@@ -6,13 +6,14 @@ Plugin Lilu (KEXT) che corregge problemi grafici noti di Polaris22/VegaM su macO
 
 | Canale | Versione | Dove |
 |---|---|---|
-| Stabile | 1.4.0 (funzionante) | [Releases](https://github.com/Baio1977/Polaris22Fixup/releases) (`V1.4.0`) |
+| Stabile | 2.0.0 (verificata su Tahoe 26.7.5) | [Releases](https://github.com/Baio1977/Polaris22Fixup/releases) (`V2.0.0`) |
 | In sviluppo | nessuna | ramo `dev`, pre-release `pre-<versione>.N` |
 
-<details><summary>Novità della 1.4.0</summary>
+<details><summary>Novità della 2.0.0</summary>
 
-* Aggiunto il pattern per macOS 15 (Sequoia) e supporto fino a macOS 26 (Tahoe).
-* Richiede Lilu 1.7.2 o successivo.
+* Allineata a Lilu 1.7.3 / MacKernelSDK attuale; richiede Lilu 1.7.3 o successivo.
+* Comportamento delle patch invariato rispetto alla 1.4.0 (da macOS Mojave a 26 Tahoe).
+* Tag di build incorporato nella kext e scritto nel log al boot.
 * Il repository usa uno script di bootstrap al posto del submodule git, con release automatiche via CI.
 </details>
 

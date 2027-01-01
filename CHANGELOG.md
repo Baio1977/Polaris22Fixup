@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased (dev)
+## 2.0.0 (stable)
+
+- Supports macOS Mojave up to macOS 26 (Tahoe); verified on Tahoe 26.7.5 with Lilu 1.7.3 / WhateverGreen 1.7.2 / OpenCore 1.0.9.
+- Major bump: requires Lilu 1.7.3 or newer (1.4.0 accepted 1.7.2).
 
 - Standardized against Lilu 1.7.3 / current MacKernelSDK: `_cs_validate_*` hooks now use `RouteRequest` + `routeMultipleLong` (the deprecated `routeFunctionLong` is gone), as WhateverGreen does.
 - Minimum Lilu raised to 1.7.3; `CURRENT_PROJECT_VERSION` now follows `MODULE_VERSION`.
@@ -11,6 +14,8 @@
 
 <details><summary>Italiano</summary>
 
+- Supporta da macOS Mojave a macOS 26 (Tahoe); verificata su Tahoe 26.7.5 con Lilu 1.7.3 / WhateverGreen 1.7.2 / OpenCore 1.0.9.
+- Salto di versione major: richiede Lilu 1.7.3 o successivo (la 1.4.0 accettava la 1.7.2).
 - Standardizzato su Lilu 1.7.3 / MacKernelSDK attuale: gli hook `_cs_validate_*` usano `RouteRequest` + `routeMultipleLong` (rimosso `routeFunctionLong` deprecato), come WhateverGreen.
 - Lilu minimo portato a 1.7.3; `CURRENT_PROJECT_VERSION` segue `MODULE_VERSION`.
 - Rimossi designatori C99 e una variabile inutilizzata; corretto il log debug di `getHardwareInfo`.
