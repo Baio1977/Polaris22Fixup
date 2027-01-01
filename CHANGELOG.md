@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (dev)
+
+- No changes yet since 2.0.0.
+
 ## 2.0.0 (stable)
 
 - Supports macOS Mojave up to macOS 26 (Tahoe); verified on Tahoe 26.7.5 with Lilu 1.7.3 / WhateverGreen 1.7.2 / OpenCore 1.0.9.
