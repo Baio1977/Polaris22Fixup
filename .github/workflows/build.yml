@@ -22,6 +22,20 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Skip release when kext code is unchanged
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-pre-releases --limit 1 --json tagName -q '.[0].tagName' || true)
+          if [ -n "$last" ] && git diff --quiet "$last" HEAD -- 'Polaris22Fixup/*.cpp' 'Polaris22Fixup/*.hpp' 'Polaris22Fixup/*.c' 'Polaris22Fixup/*.h'; then
+            echo "No kext code changes since $last: no release."
+            gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+            sleep 60
+          fi
 
       - name: Bootstrap dependencies
         env:

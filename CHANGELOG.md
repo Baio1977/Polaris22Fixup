@@ -1,14 +1,12 @@
 # Changelog
 
-## 2.1.0 (stable)
+## Unreleased (test-dev-V2.1)
 
-- No kext code changes since 2.0.0 (verified working on Tahoe 26.7.5).
 - New release flow: development branches `test-dev-V<X.Y>`, pre-releases `pre-2.0.N` counting up from the last release, and CI opens the next cycle branch after each release.
 - Unified README/CONTRIBUTING documentation for the new flow.
 
 <details><summary>Italiano</summary>
 
-- Nessuna modifica al codice della kext rispetto alla 2.0.0 (verificata su Tahoe 26.7.5).
 - Nuovo flusso di rilascio: branch di sviluppo `test-dev-V<X.Y>`, pre-release `pre-2.0.N` che contano dall'ultima release, e la CI apre il ciclo successivo dopo ogni release.
 - README/CONTRIBUTING aggiornati al nuovo flusso.
 
