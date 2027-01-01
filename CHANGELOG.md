@@ -6,6 +6,7 @@
 - Minimum Lilu raised to 1.7.3; `CURRENT_PROJECT_VERSION` now follows `MODULE_VERSION`.
 - Removed C99 designators and an unused variable; fixed a broken `getHardwareInfo` debug log.
 - Each build now embeds its release tag (e.g. `pre-1.4.0.3`): logged at boot (`version X, build Y`) and shown in the kext `CFBundleGetInfoString`. Local builds report `local`.
+- Pre-release kexts carry a kext-valid beta version in `Info.plist` (`pre-1.4.0.3` → `1.4.0b3`, which sorts below the final `1.4.0`); official releases use the plain version.
 - Patch patterns and behavior are unchanged from 1.4.0.
 
 <details><summary>Italiano</summary>
@@ -14,6 +15,7 @@
 - Lilu minimo portato a 1.7.3; `CURRENT_PROJECT_VERSION` segue `MODULE_VERSION`.
 - Rimossi designatori C99 e una variabile inutilizzata; corretto il log debug di `getHardwareInfo`.
 - Ogni build incorpora il proprio tag di release (es. `pre-1.4.0.3`): scritto nel log al boot (`version X, build Y`) e in `CFBundleGetInfoString`. Le build locali riportano `local`.
+- Le kext delle pre-release hanno in `Info.plist` una versione beta valida per i kext (`pre-1.4.0.3` → `1.4.0b3`, inferiore alla finale `1.4.0`); le release ufficiali usano la versione piena.
 - Pattern e comportamento invariati rispetto alla 1.4.0.
 
 </details>

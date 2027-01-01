@@ -41,17 +41,20 @@ jobs:
           series="${{ steps.ver.outputs.version }}"
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
             tag="V$series"
+            kv="$series"
           else
             n=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 500 --json tagName -q '.[].tagName' | grep -c "^pre-$series\." || true)
             tag="pre-$series.$((n+1))"
+            kv="${series}b$((n+1))"
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "kextversion=$kv" >> "$GITHUB_OUTPUT"
 
       - name: Build
-        run: xcodebuild -project Polaris22Fixup.xcodeproj -configuration Release CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" BUILD_TAG="${{ steps.tag.outputs.tag }}" build
+        run: xcodebuild -project Polaris22Fixup.xcodeproj -configuration Release CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" BUILD_TAG="${{ steps.tag.outputs.tag }}" MODULE_VERSION="${{ steps.tag.outputs.kextversion }}" build
 
       - name: Build Debug
-        run: xcodebuild -project Polaris22Fixup.xcodeproj -configuration Debug CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" BUILD_TAG="${{ steps.tag.outputs.tag }}" build
+        run: xcodebuild -project Polaris22Fixup.xcodeproj -configuration Debug CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" BUILD_TAG="${{ steps.tag.outputs.tag }}" MODULE_VERSION="${{ steps.tag.outputs.kextversion }}" build
 
       - name: Static analysis
         if: github.ref == 'refs/heads/dev'
