@@ -73,13 +73,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="${{ steps.tag.outputs.tag }}"
-          printf 'Pre-release %s for testing. Built from `%s`.\n\n<details><summary>Italiano</summary>\n\nPre-release %s per i test. Compilata da `%s`.\n\n</details>\n' "$tag" "${GITHUB_SHA::7}" "$tag" "${GITHUB_SHA::7}" > notes.md
+          title="${tag#pre-}-Dev"
+          {
+            printf 'For testing. Built from `%s`.\n\n' "${GITHUB_SHA::7}"
+            awk '/^## /{n++; next} n==1' CHANGELOG.md
+          } > notes.md
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$tag" out/*.zip --repo "$GITHUB_REPOSITORY" --clobber
-            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file notes.md --prerelease
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "$title" --notes-file notes.md --prerelease
           else
             gh release create "$tag" out/*.zip --repo "$GITHUB_REPOSITORY" \
-              --target "$GITHUB_SHA" --prerelease --title "$tag" --notes-file notes.md
+              --target "$GITHUB_SHA" --prerelease --title "$title" --notes-file notes.md
           fi
 
       - name: Release (main)
