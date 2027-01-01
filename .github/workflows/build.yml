@@ -3,7 +3,7 @@ name: Build
 on:
   workflow_dispatch:
   push:
-    branches: [dev, main]
+    branches: [main, 'test-dev-V*']
     paths:
       - 'Polaris22Fixup/**'
       - 'Polaris22Fixup.xcodeproj/**'
@@ -44,9 +44,18 @@ jobs:
             tag="V$series"
             kv="$series"
           else
-            n=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 500 --json tagName -q '.[].tagName' | grep -c "^pre-$series\." || true)
-            tag="pre-$series.$((n+1))"
-            kv="${series}b$((n+1))"
+            # Pre-releases lead to the branch target (e.g. 2.1) and count up from the last official release: 2.0.1, 2.0.2, ...
+            last=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-pre-releases --limit 1 --json tagName -q '.[0].tagName' || true)
+            base="${last#V}"
+            if [ -n "$base" ]; then
+              mm="${base%.*}"
+              n=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 500 --json tagName -q '.[].tagName' | grep -c "^pre-$mm\.[0-9]*$" || true)
+              tag="pre-$mm.$((n+1))"
+              kv="$mm.$((n+1))"
+            else
+              tag="pre-$series.1"
+              kv="${series}b1"
+            fi
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "kextversion=$kv" >> "$GITHUB_OUTPUT"
@@ -58,17 +67,17 @@ jobs:
         run: xcodebuild -project Polaris22Fixup.xcodeproj -configuration Debug CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" BUILD_TAG="${{ steps.tag.outputs.tag }}" MODULE_VERSION="${{ steps.tag.outputs.kextversion }}" build
 
       - name: Static analysis
-        if: github.ref == 'refs/heads/dev'
+        if: startsWith(github.ref, 'refs/heads/test-dev-')
         run: xcodebuild -project Polaris22Fixup.xcodeproj -configuration Release CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" analyze
 
       - name: Package
         run: |
           mkdir -p out
-          (cd build/Release && zip -qry "$GITHUB_WORKSPACE/out/Polaris22Fixup-${{ steps.ver.outputs.version }}-RELEASE.zip" Polaris22Fixup.kext)
-          (cd build/Debug && zip -qry "$GITHUB_WORKSPACE/out/Polaris22Fixup-${{ steps.ver.outputs.version }}-DEBUG.zip" Polaris22Fixup.kext)
+          (cd build/Release && zip -qry "$GITHUB_WORKSPACE/out/Polaris22Fixup-${{ steps.tag.outputs.kextversion }}-RELEASE.zip" Polaris22Fixup.kext)
+          (cd build/Debug && zip -qry "$GITHUB_WORKSPACE/out/Polaris22Fixup-${{ steps.tag.outputs.kextversion }}-DEBUG.zip" Polaris22Fixup.kext)
 
-      - name: Pre-release (dev)
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
+      - name: Pre-release (test-dev)
+        if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/heads/test-dev-')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -96,21 +105,21 @@ jobs:
           gh release create "$tag" out/*.zip --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md
 
-      - name: Bump dev to next minor version
+      - name: Open next test-dev branch
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           cur="${{ steps.ver.outputs.version }}"
-          next="${cur%%.*}.$(( $(echo "$cur" | cut -d. -f2) + 1 )).0"
-          git fetch origin dev
-          git checkout -B dev origin/dev
-          devv=$(grep -m1 'MODULE_VERSION = ' Polaris22Fixup.xcodeproj/project.pbxproj | sed 's/.*= \(.*\);/\1/')
-          if [ "$devv" != "$cur" ]; then
-            echo "dev already at $devv, nothing to bump"
+          major="${cur%%.*}"
+          minor=$(( $(echo "$cur" | cut -d. -f2) + 1 ))
+          branch="test-dev-V$major.$minor"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+            echo "$branch already exists, nothing to do"
             exit 0
           fi
-          sed -i '' "s/MODULE_VERSION = $cur;/MODULE_VERSION = $next;/" Polaris22Fixup.xcodeproj/project.pbxproj
-          { sed -n 1,2p CHANGELOG.md; printf '## Unreleased (dev)\n\n- No changes yet since %s.\n\n' "$cur"; sed -n '3,$p' CHANGELOG.md; } > CHANGELOG.new && mv CHANGELOG.new CHANGELOG.md
+          git checkout -b "$branch"
+          sed -i '' "s/MODULE_VERSION = $cur;/MODULE_VERSION = $major.$minor.0;/" Polaris22Fixup.xcodeproj/project.pbxproj
+          { sed -n 1,2p CHANGELOG.md; printf '## Unreleased (%s)\n\n- No changes yet since %s.\n\n' "$branch" "$cur"; sed -n '3,$p' CHANGELOG.md; } > CHANGELOG.new && mv CHANGELOG.new CHANGELOG.md
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Bump version to $next after release $cur [skip ci]"
-          git push origin dev
+          git commit -am "Open $branch after release $cur [skip ci]"
+          git push origin "$branch"

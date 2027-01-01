@@ -7,7 +7,7 @@ Plugin Lilu (KEXT) che corregge problemi grafici noti di Polaris22/VegaM su macO
 | Canale | Versione | Dove |
 |---|---|---|
 | Stabile | 2.0.0 (verificata su Tahoe 26.7.5) | [Releases](https://github.com/Baio1977/Polaris22Fixup/releases) (`V2.0.0`) |
-| In sviluppo | nessuna | ramo `dev`, pre-release `pre-<versione>.N` |
+| In sviluppo | 2.1 | ramo `test-dev-V2.1`, pre-release `pre-2.0.N` |
 
 <details><summary>Novità della 2.0.0</summary>
 
@@ -38,7 +38,7 @@ GPU Polaris22 / Vega M (ad esempio NUC Hades Canyon). macOS da 10.14 a 26.
 
 <details><summary>Procedura di rilascio</summary>
 
-Lavora su `dev`: ogni push che tocca file dell'app pubblica una pre-release. A test finiti aggiorna il changelog e fai il merge `dev` -> `main` per pubblicare `V<versione>`. Vedi [CONTRIBUTING.md](CONTRIBUTING.md).
+Lavora su `test-dev-V<X.Y>` (es. `test-dev-V2.1`): ogni push che tocca file dell'app pubblica una pre-release (`pre-2.0.1`, `pre-2.0.2`, ...). A test finiti aggiorna il changelog e fai il merge del ramo su `main` per pubblicare `V2.1.0`. Vedi [CONTRIBUTING.md](CONTRIBUTING.md).
 </details>
 
 <details><summary>Compilazione dai sorgenti</summary>

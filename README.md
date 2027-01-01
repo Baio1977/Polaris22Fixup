@@ -12,7 +12,7 @@ Lilu plugin (KEXT) that fixes known graphics issues with Polaris22/VegaM on macO
 | Channel | Version | Where |
 |---|---|---|
 | Stable | 2.0.0 (verified on Tahoe 26.7.5) | [Releases](https://github.com/Baio1977/Polaris22Fixup/releases) (`V2.0.0`) |
-| In development | none | `dev` branch, pre-releases `pre-<version>.N` |
+| In development | 2.1 | `test-dev-V2.1` branch, pre-releases `pre-2.0.N` |
 
 <details><summary>What's new in 2.0.0</summary>
 
@@ -46,7 +46,7 @@ Polaris22 / Vega M GPUs (for example Hades Canyon NUC). macOS 10.14 to 26.
 
 <details><summary>Release procedure</summary>
 
-Work on `dev`; every push touching app files publishes a pre-release. After testing, update the changelog and merge `dev` into `main` to publish `V<version>`. Details in [CONTRIBUTING.md](CONTRIBUTING.md).
+Work on `test-dev-V<X.Y>` (e.g. `test-dev-V2.1`); every push touching app files publishes a pre-release (`pre-2.0.1`, `pre-2.0.2`, ...). After testing, update the changelog and merge the branch into `main` to publish `V2.1.0`. Details in [CONTRIBUTING.md](CONTRIBUTING.md).
 </details>
 
 <details><summary>Building from source</summary>
