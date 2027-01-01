@@ -95,3 +95,22 @@ jobs:
           printf 'Official release %s. See CHANGELOG.md for details.\n\n<details><summary>Italiano</summary>\n\nRelease ufficiale %s. Vedi CHANGELOG.md per i dettagli.\n\n</details>\n' "$tag" "$tag" > notes.md
           gh release create "$tag" out/*.zip --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md
+
+      - name: Bump dev to next minor version
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          cur="${{ steps.ver.outputs.version }}"
+          next="${cur%%.*}.$(( $(echo "$cur" | cut -d. -f2) + 1 )).0"
+          git fetch origin dev
+          git checkout -B dev origin/dev
+          devv=$(grep -m1 'MODULE_VERSION = ' Polaris22Fixup.xcodeproj/project.pbxproj | sed 's/.*= \(.*\);/\1/')
+          if [ "$devv" != "$cur" ]; then
+            echo "dev already at $devv, nothing to bump"
+            exit 0
+          fi
+          sed -i '' "s/MODULE_VERSION = $cur;/MODULE_VERSION = $next;/" Polaris22Fixup.xcodeproj/project.pbxproj
+          { sed -n 1,2p CHANGELOG.md; printf '## Unreleased (dev)\n\n- No changes yet since %s.\n\n' "$cur"; sed -n '3,$p' CHANGELOG.md; } > CHANGELOG.new && mv CHANGELOG.new CHANGELOG.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Bump version to $next after release $cur [skip ci]"
+          git push origin dev
