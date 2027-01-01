@@ -115,6 +115,10 @@ static_assert(kAmdRadeonX4000 == 0 && kAmdRadeonX4000HwLibs == 1, "kAMDHWLibsInf
 static mach_vm_address_t orig_cs_validate {};
 static mach_vm_address_t orig_getHardwareInfo {};
 
+// Debug counters (only reported through DBGLOG).
+static volatile uint32_t gPatchHits {0};
+static volatile uint32_t gHwInfoCalls {0};
+
 #pragma mark - Kernel patching code
 
 /**
@@ -191,29 +195,29 @@ static void patched_cs_validate_page(vnode_t vp,
     if (vn_getpath(vp, path, &pathlen) == 0 && UserPatcher::matchSharedCachePath(path)) {
         // covers pattern in macOS 11.0-11.2
         if (UNLIKELY(KernelPatcher::findAndReplace(const_cast<void *>(data), PAGE_SIZE, kBigSurAmdBronzeMtlAddrLibGetBaseArrayModeReturnOriginal, sizeof(kBigSurAmdBronzeMtlAddrLibGetBaseArrayModeReturnOriginal), kBigSurAmdBronzeMtlAddrLibGetBaseArrayModeReturnPatched, sizeof(kBigSurAmdBronzeMtlAddrLibGetBaseArrayModeReturnPatched)))) {
-            DBGLOG(MODULE_SHORT, "found function to patch at %s!", path);
+            DBGLOG(MODULE_SHORT, "found function to patch at %s! (pattern: BigSur 11.0-11.2, hit #%u)", path, __sync_add_and_fetch(&gPatchHits, 1));
             return;
         }
         // covers pattern in macOS 11.3 - 12.2
         if (UNLIKELY(KernelPatcher::findAndReplace(const_cast<void *>(data), PAGE_SIZE, kAmdBronzeMtlAddrLibGetBaseArrayModeReturnOriginal, sizeof(kAmdBronzeMtlAddrLibGetBaseArrayModeReturnOriginal), kAmdBronzeMtlAddrLibGetBaseArrayModeReturnPatched, sizeof(kAmdBronzeMtlAddrLibGetBaseArrayModeReturnPatched)))) {
-            DBGLOG(MODULE_SHORT, "found function to patch at %s!", path);
+            DBGLOG(MODULE_SHORT, "found function to patch at %s! (pattern: BigSur/Monterey 11.3-12.2, hit #%u)", path, __sync_add_and_fetch(&gPatchHits, 1));
             return;
         }
         // covers pattern in macOS 13.3+
         // patch for 12.3-13.3 is a substring of this patch. So run this first.
         // TODO: use getKernelVersion and KernelMinorVersion in Lilu for more clear implementation
         if (UNLIKELY(KernelPatcher::findAndReplace(const_cast<void *>(data), PAGE_SIZE, kVentura133AmdBronzeMtlAddrLibGetBaseArrayModeReturnOriginal, sizeof(kVentura133AmdBronzeMtlAddrLibGetBaseArrayModeReturnOriginal), kVentura133AmdBronzeMtlAddrLibGetBaseArrayModeReturnPatched, sizeof(kVentura133AmdBronzeMtlAddrLibGetBaseArrayModeReturnPatched)))) {
-            DBGLOG(MODULE_SHORT, "found function to patch at %s!", path);
+            DBGLOG(MODULE_SHORT, "found function to patch at %s! (pattern: Ventura 13.3+, hit #%u)", path, __sync_add_and_fetch(&gPatchHits, 1));
             return;
         }
         // covers pattern in macOS 12.3 - 13.2
         if (UNLIKELY(KernelPatcher::findAndReplace(const_cast<void *>(data), PAGE_SIZE, kMontereyAmdBronzeMtlAddrLibGetBaseArrayModeReturnOriginal, sizeof(kMontereyAmdBronzeMtlAddrLibGetBaseArrayModeReturnOriginal), kMontereyAmdBronzeMtlAddrLibGetBaseArrayModeReturnPatched, sizeof(kMontereyAmdBronzeMtlAddrLibGetBaseArrayModeReturnPatched)))) {
-            DBGLOG(MODULE_SHORT, "found function to patch at %s!", path);
+            DBGLOG(MODULE_SHORT, "found function to patch at %s! (pattern: Monterey 12.3-13.2, hit #%u)", path, __sync_add_and_fetch(&gPatchHits, 1));
             return;
         }
         // covers pattern in macOS 15.0 and later (verified on macOS 26 Tahoe, dyld_shared_cache_x86_64h.03)
         if (UNLIKELY(KernelPatcher::findAndReplace(const_cast<void *>(data), PAGE_SIZE, kSequoiaAmdBronzeMtlAddrLibGetBaseArrayModeReturnOriginal, sizeof(kSequoiaAmdBronzeMtlAddrLibGetBaseArrayModeReturnOriginal), kSequoiaAmdBronzeMtlAddrLibGetBaseArrayModeReturnPatched, sizeof(kSequoiaAmdBronzeMtlAddrLibGetBaseArrayModeReturnPatched)))) {
-            DBGLOG(MODULE_SHORT, "found function to patch at %s!", path);
+            DBGLOG(MODULE_SHORT, "found function to patch at %s! (pattern: Sequoia/Tahoe 15+, hit #%u)", path, __sync_add_and_fetch(&gPatchHits, 1));
             return;
         }
     }
@@ -221,10 +225,11 @@ static void patched_cs_validate_page(vnode_t vp,
 
 static int patched_getHardwareInfo(void *obj, uint16_t *hwInfo) {
     int ret = FunctionCast(patched_getHardwareInfo, orig_getHardwareInfo)(obj, hwInfo);
-    DBGLOG(MODULE_SHORT, "AMDRadeonX4000_AMDAccelDevice::getHardwareInfo: return 0x%08X", ret);
+    uint32_t call = __sync_add_and_fetch(&gHwInfoCalls, 1);
+    DBGLOG(MODULE_SHORT, "AMDRadeonX4000_AMDAccelDevice::getHardwareInfo: call #%u, return 0x%08X", call, ret);
     if (ret == 0) {
         // Called repeatedly at runtime: debug-only to avoid flooding the system log.
-        DBGLOG(MODULE_SHORT, "getHardwareInfo: deviceId = 0x%x", *hwInfo);
+        DBGLOG(MODULE_SHORT, "getHardwareInfo: call #%u, original deviceId = 0x%x -> spoofed 0x%x", call, *hwInfo, kEllesmereDeviceId);
         *hwInfo = kEllesmereDeviceId;
     }
     return ret;
@@ -236,7 +241,7 @@ static void pluginStart() {
     LiluAPI::Error error;
     
     SYSLOG(MODULE_SHORT, "version %s, build %s", xStringify(MODULE_VERSION), xStringify(BUILD_TAG));
-    DBGLOG(MODULE_SHORT, "start");
+    DBGLOG(MODULE_SHORT, "start: kernel version %d.%d, %s hook path", getKernelVersion(), getKernelMinorVersion(), getKernelVersion() < KernelVersion::BigSur ? "cs_validate_range" : "cs_validate_page");
     if (getKernelVersion() < KernelVersion::BigSur) {
         error = lilu.onPatcherLoad([](void *user, KernelPatcher &patcher){
             DBGLOG(MODULE_SHORT, "patching cs_validate_range");
@@ -266,7 +271,7 @@ static void pluginStart() {
     error = lilu.onKextLoad(kAMDHWLibsInfo, arrsize(kAMDHWLibsInfo), [](void *user, KernelPatcher &patcher, size_t index, mach_vm_address_t address, size_t size){
         // Match by load index so unrelated kexts (and repeated callbacks) are ignored without log noise.
         if (index == kAMDHWLibsInfo[kAmdRadeonX4000].loadIndex) {
-            DBGLOG(MODULE_SHORT, "processing AMDRadeonX4000");
+            DBGLOG(MODULE_SHORT, "processing AMDRadeonX4000: index %lu, address 0x%llx, size 0x%lx", index, (unsigned long long)address, size);
             // Report the Ellesmere (0x67DF) device id so the stock driver accepts the GPU.
             KernelPatcher::RouteRequest amd_requests[] {
                 KernelPatcher::RouteRequest("__ZN29AMDRadeonX4000_AMDAccelDevice15getHardwareInfoEP24_sAMD_GET_HW_INFO_VALUES", patched_getHardwareInfo, orig_getHardwareInfo),
@@ -278,7 +283,7 @@ static void pluginStart() {
                 patcher.clearError();
             }
         } else if (index == kAMDHWLibsInfo[kAmdRadeonX4000HwLibs].loadIndex) {
-            DBGLOG(MODULE_SHORT, "processing AMDRadeonX4000HWLibs");
+            DBGLOG(MODULE_SHORT, "processing AMDRadeonX4000HWLibs: index %lu, address 0x%llx, size 0x%lx", index, (unsigned long long)address, size);
             // Clear the capability bit in the POLARIS22_A0 caps table (see patch data above).
             KernelPatcher::LookupPatch patch = {&kAMDHWLibsInfo[kAmdRadeonX4000HwLibs], kCAIL_DDI_CAPS_POLARIS22_A0Original, kCAIL_DDI_CAPS_POLARIS22_A0Patched, sizeof(kCAIL_DDI_CAPS_POLARIS22_A0Original), 1};
             patcher.applyLookupPatch(&patch);
@@ -286,7 +291,7 @@ static void pluginStart() {
                 SYSLOG(MODULE_SHORT, "failed to binary patch CAIL_DDI_CAPS_POLARIS22_A0: %d", patcher.getError());
                 patcher.clearError();
             } else {
-                DBGLOG(MODULE_SHORT, "binary patched CAIL_DDI_CAPS_POLARIS22_A0");
+                DBGLOG(MODULE_SHORT, "binary patched CAIL_DDI_CAPS_POLARIS22_A0 (total dyld patch hits so far: %u)", gPatchHits);
             }
         }
     });
