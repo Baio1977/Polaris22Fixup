@@ -74,8 +74,13 @@ jobs:
         run: |
           tag="${{ steps.tag.outputs.tag }}"
           printf 'Pre-release %s for testing. Built from `%s`.\n\n<details><summary>Italiano</summary>\n\nPre-release %s per i test. Compilata da `%s`.\n\n</details>\n' "$tag" "${GITHUB_SHA::7}" "$tag" "${GITHUB_SHA::7}" > notes.md
-          gh release create "$tag" out/*.zip --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --prerelease --title "$tag" --notes-file notes.md
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" out/*.zip --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file notes.md --prerelease
+          else
+            gh release create "$tag" out/*.zip --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" --prerelease --title "$tag" --notes-file notes.md
+          fi
 
       - name: Release (main)
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
