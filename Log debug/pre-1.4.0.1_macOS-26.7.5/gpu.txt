@@ -1,0 +1,24 @@
+Graphics/Displays:
+
+    AMD Radeon RX 570:
+
+      Chipset Model: AMD Radeon RX 570
+      Type: GPU
+      Bus: PCIe
+      PCIe Lane Width: x8
+      VRAM (Total): 4 GB
+      Vendor: AMD (0x1002)
+      Device ID: 0x67df
+      Revision ID: 0x00c2
+      Metal Support: Metal 3
+      Displays:
+        LS24DG30X:
+          Resolution: 1920 x 1080 (1080p FHD - Full High Definition)
+          UI Looks like: 1920 x 1080 @ 60.00Hz
+          Framebuffer Depth: 30-Bit Color (ARGB2101010)
+          Display Serial Number: <DISPLAY-SERIAL>   
+          Main Display: Yes
+          Mirror: Off
+          Online: Yes
+          Rotation: Supported
+

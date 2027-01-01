@@ -31,7 +31,11 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 <details><summary>Debugging</summary>
 
-Use the DEBUG build together with the Lilu DEBUG build and boot with `-liludbg`. The patch logs `found function to patch` when it is applied.
+Use the DEBUG build together with the Lilu DEBUG build and boot with `-liludbg -wegdbg -polaris22dbg`. The patch logs `found function to patch` when it is applied.
+
+To collect logs on the Desktop run `./scripts/collect-logs.sh` (or `./scripts/collect-logs.sh --deep` for the invasive mode) from Terminal.
+
+Sanitized reference logs from real hardware are kept in the [`Log debug`](Log%20debug/) folder, e.g. [pre-1.4.0.1 on macOS 26.7.5](Log%20debug/pre-1.4.0.1_macOS-26.7.5/README.md): [kexts](Log%20debug/pre-1.4.0.1_macOS-26.7.5/kexts.txt), [filtered dmesg](Log%20debug/pre-1.4.0.1_macOS-26.7.5/dmesg-filtered.txt), [GPU](Log%20debug/pre-1.4.0.1_macOS-26.7.5/gpu.txt).
 </details>
 
 <details><summary>Supported hardware</summary>

@@ -1,0 +1,14 @@
+ls: /private/var/db/dyld/: No such file or directory
+/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/:
+total 4376816
+drwxr-xr-x  11 root  wheel         352 17 dic 06:57 .
+drwxr-xr-x   9 root  wheel         288 17 dic 06:57 ..
+-rwxr-xr-x   1 root  admin   888963072 17 dic 06:57 dyld_shared_cache_x86_64h
+-rwxr-xr-x   1 root  admin   804814848 17 dic 06:57 dyld_shared_cache_x86_64h.01
+-rwxr-xr-x   1 root  admin   778780672 17 dic 06:57 dyld_shared_cache_x86_64h.02
+-rwxr-xr-x   1 root  admin   796835840 17 dic 06:57 dyld_shared_cache_x86_64h.03
+-rwxr-xr-x   1 root  admin   697204736 17 dic 06:57 dyld_shared_cache_x86_64h.04
+-rwxr-xr-x   1 root  admin   823689216 17 dic 06:57 dyld_shared_cache_x86_64h.05
+-rwxr-xr-x   1 root  admin  1000456192 17 dic 06:57 dyld_shared_cache_x86_64h.06
+-rwxr-xr-x   1 root  admin     1379729 17 dic 06:57 dyld_shared_cache_x86_64h.atlas
+-rwxr-xr-x   1 root  admin     1156006 17 dic 06:57 dyld_shared_cache_x86_64h.map

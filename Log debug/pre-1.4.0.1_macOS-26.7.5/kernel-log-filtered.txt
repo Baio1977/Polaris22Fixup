@@ -1,0 +1,7 @@
+2027-01-01 01:25:12.511893+0100 0x86b      Default     0x0                  0      0    kernel: Boot args: -v keepsyms=1 debug=0x100 -radcodec itlwm_cc=IT agdpmod=pikera msgbuf=1048576 -liludbg -wegdbg -polaris22dbg
+2027-01-01 01:25:12.511950+0100 0x85d      Default     0x0                  0      0    kernel: Boot args: -v keepsyms=1 debug=0x100 -radcodec itlwm_cc=IT agdpmod=pikera msgbuf=1048576 -liludbg -wegdbg -polaris22dbg
+2027-01-01 01:25:12.512144+0100 0x874      Default     0x0                  0      0    kernel: Boot args: -v keepsyms=1 debug=0x100 -radcodec itlwm_cc=IT agdpmod=pikera msgbuf=1048576 -liludbg -wegdbg -polaris22dbg
+2027-01-01 01:25:14.331823+0100 0x97a      Default     0x0                  0      0    kernel: Boot args: -v keepsyms=1 debug=0x100 -radcodec itlwm_cc=IT agdpmod=pikera msgbuf=1048576 -liludbg -wegdbg -polaris22dbg
+2027-01-01 01:25:20.017546+0100 0xbb2      Default     0x0                  0      0    kernel: IOUC AMDRadeonX4000_AMDAccelDevice failed MACF in process pid 438, talagentd
+2027-01-01 01:26:14.967164+0100 0x217a     Default     0x0                  0      0    kernel: Boot args: -v keepsyms=1 debug=0x100 -radcodec itlwm_cc=IT agdpmod=pikera msgbuf=1048576 -liludbg -wegdbg -polaris22dbg
+2027-01-01 01:26:14.977890+0100 0x2186     Default     0x0                  0      0    kernel: Boot args: -v keepsyms=1 debug=0x100 -radcodec itlwm_cc=IT agdpmod=pikera msgbuf=1048576 -liludbg -wegdbg -polaris22dbg

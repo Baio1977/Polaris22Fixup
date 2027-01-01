@@ -23,7 +23,11 @@ Serve Lilu 1.7.2 o successivo. Installa il KEXT insieme a Lilu (ad esempio con O
 
 <details><summary>Debug</summary>
 
-Usa le build DEBUG di KEXT e Lilu e avvia con `-liludbg`. Il log mostra `found function to patch` quando la patch viene applicata.
+Usa le build DEBUG di KEXT e Lilu e avvia con `-liludbg -wegdbg -polaris22dbg`. Il log mostra `found function to patch` quando la patch viene applicata.
+
+Per salvare i log sulla Scrivania lancia da Terminale `./scripts/collect-logs.sh` (o `./scripts/collect-logs.sh --deep` per la modalità invasiva).
+
+I log di riferimento (ripuliti da dati personali) da hardware reale sono nella cartella [`Log debug`](Log%20debug/), ad esempio [pre-1.4.0.1 su macOS 26.7.5](Log%20debug/pre-1.4.0.1_macOS-26.7.5/README.md): [kext](Log%20debug/pre-1.4.0.1_macOS-26.7.5/kexts.txt), [dmesg filtrato](Log%20debug/pre-1.4.0.1_macOS-26.7.5/dmesg-filtered.txt), [GPU](Log%20debug/pre-1.4.0.1_macOS-26.7.5/gpu.txt).
 </details>
 
 <details><summary>Hardware supportato</summary>

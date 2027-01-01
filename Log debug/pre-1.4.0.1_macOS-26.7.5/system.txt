@@ -1,0 +1,6 @@
+ProductName:		macOS
+ProductVersion:		26.7.5
+BuildVersion:		25G450
+Darwin <host> 25.6.0 Darwin Kernel Version 25.6.0: Fri Nov 20 16:07:39 PST 2026; root:xnu-12377.161.15.702.20~3/RELEASE_X86_64 x86_64
+Intel(R) Core(TM) i7-8809G CPU @ 3.10GHz
+boot-args	-v keepsyms=1 debug=0x100 -radcodec itlwm_cc=IT agdpmod=pikera msgbuf=1048576 -liludbg -wegdbg -polaris22dbg
