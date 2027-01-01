@@ -3,7 +3,7 @@ name: Build
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'test-dev-V*']
+    branches: [main, 'test-dev-v*']
     paths:
       - 'Polaris22Fixup/**'
       - 'Polaris22Fixup.xcodeproj/**'
