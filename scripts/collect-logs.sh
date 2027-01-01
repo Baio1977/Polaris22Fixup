@@ -21,6 +21,11 @@ grep -iE "$filter" "$out/dmesg-full.txt" > "$out/dmesg-filtered.txt"
 log show --last boot --predicate 'sender == "kernel"' 2>&1 | grep -iE "$filter" > "$out/kernel-log-filtered.txt"
 log show --last boot --predicate 'eventMessage CONTAINS[c] "Metal" OR process == "WindowServer"' 2>&1 | tail -n 3000 > "$out/metal-windowserver.txt"
 ls -1t /Library/Logs/DiagnosticReports 2>/dev/null | grep -iE 'panic|kernel' | head -5 > "$out/panic-reports.txt"
+# Sleep/wake and display-policy diagnostics (black screen after wake): AGDP, modeset callbacks, power log.
+log show --last boot --predicate 'sender == "kernel"' 2>&1 | grep -iE 'AGDP::|ModesetCallback|ValidateModeTiming|AMD9500|FB:[0-9]' > "$out/agdp-modeset.txt"
+pmset -g log 2>&1 | grep -iE 'Sleep|Wake|DarkWake|Display' | tail -n 200 > "$out/pmset-wake.txt"
+ioreg -r -c AMDRadeonX4000_AMDGraphicsAccelerator -l -w0 > "$out/accelerator-state.txt" 2>&1
+ioreg -l -w0 2>/dev/null | grep -iE 'AMD9500|IOFBDisplay|connector-type|IOFBCurrentPixelClock' > "$out/framebuffer-connectors.txt"
 
 if [ $deep -eq 1 ]; then
   log show --last boot --info --debug > "$out/deep-unified-log-boot.txt" 2>&1

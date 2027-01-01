@@ -211,7 +211,7 @@ static void patched_cs_validate_page(vnode_t vp,
             DBGLOG(MODULE_SHORT, "found function to patch at %s!", path);
             return;
         }
-        // covers pattern in macOS 15.0
+        // covers pattern in macOS 15.0 and later (verified on macOS 26 Tahoe, dyld_shared_cache_x86_64h.03)
         if (UNLIKELY(KernelPatcher::findAndReplace(const_cast<void *>(data), PAGE_SIZE, kSequoiaAmdBronzeMtlAddrLibGetBaseArrayModeReturnOriginal, sizeof(kSequoiaAmdBronzeMtlAddrLibGetBaseArrayModeReturnOriginal), kSequoiaAmdBronzeMtlAddrLibGetBaseArrayModeReturnPatched, sizeof(kSequoiaAmdBronzeMtlAddrLibGetBaseArrayModeReturnPatched)))) {
             DBGLOG(MODULE_SHORT, "found function to patch at %s!", path);
             return;
@@ -223,7 +223,8 @@ static int patched_getHardwareInfo(void *obj, uint16_t *hwInfo) {
     int ret = FunctionCast(patched_getHardwareInfo, orig_getHardwareInfo)(obj, hwInfo);
     DBGLOG(MODULE_SHORT, "AMDRadeonX4000_AMDAccelDevice::getHardwareInfo: return 0x%08X", ret);
     if (ret == 0) {
-        SYSLOG(MODULE_SHORT, "getHardwareInfo: deviceId = 0x%x", *hwInfo);
+        // Called repeatedly at runtime: debug-only to avoid flooding the system log.
+        DBGLOG(MODULE_SHORT, "getHardwareInfo: deviceId = 0x%x", *hwInfo);
         *hwInfo = kEllesmereDeviceId;
     }
     return ret;
@@ -263,27 +264,29 @@ static void pluginStart() {
         SYSLOG(MODULE_SHORT, "failed to register onPatcherLoad method: %d", error);
     }
     error = lilu.onKextLoad(kAMDHWLibsInfo, arrsize(kAMDHWLibsInfo), [](void *user, KernelPatcher &patcher, size_t index, mach_vm_address_t address, size_t size){
-        DBGLOG(MODULE_SHORT, "processing AMDRadeonX4000HWLibs");
-        for (size_t i = 0; i < arrsize(kAMDHWLibsInfo); i++) {
-            if (i == kAmdRadeonX4000 && kAMDHWLibsInfo[i].loadIndex == index) {
-                KernelPatcher::RouteRequest amd_requests[] {
-                    KernelPatcher::RouteRequest("__ZN29AMDRadeonX4000_AMDAccelDevice15getHardwareInfoEP24_sAMD_GET_HW_INFO_VALUES", patched_getHardwareInfo, orig_getHardwareInfo),
-                };
-                if (patcher.routeMultiple(index, amd_requests, address, size, true, true)) {
-                    DBGLOG(MODULE_SHORT, "patched getHardwareInfo");
-                } else {
-                    SYSLOG(MODULE_SHORT, "failed to patch getHardwareInfo: %d", patcher.getError());
-                }
-            } else if (i == kAmdRadeonX4000HwLibs && kAMDHWLibsInfo[i].loadIndex == index) {
-                KernelPatcher::LookupPatch patch = {&kAMDHWLibsInfo[kAmdRadeonX4000HwLibs], kCAIL_DDI_CAPS_POLARIS22_A0Original, kCAIL_DDI_CAPS_POLARIS22_A0Patched, sizeof(kCAIL_DDI_CAPS_POLARIS22_A0Original), 1};
-                patcher.applyLookupPatch(&patch);
-                if (patcher.getError() != KernelPatcher::Error::NoError) {
-                    SYSLOG(MODULE_SHORT, "failed to binary patch CAIL_DDI_CAPS_POLARIS22_A0: %d", patcher.getError());
-                    patcher.clearError();
-                    }
-                else{
-                    DBGLOG(MODULE_SHORT, "binary patched CAIL_DDI_CAPS_POLARIS22_A0");
-                }
+        // Match by load index so unrelated kexts (and repeated callbacks) are ignored without log noise.
+        if (index == kAMDHWLibsInfo[kAmdRadeonX4000].loadIndex) {
+            DBGLOG(MODULE_SHORT, "processing AMDRadeonX4000");
+            // Report the Ellesmere (0x67DF) device id so the stock driver accepts the GPU.
+            KernelPatcher::RouteRequest amd_requests[] {
+                KernelPatcher::RouteRequest("__ZN29AMDRadeonX4000_AMDAccelDevice15getHardwareInfoEP24_sAMD_GET_HW_INFO_VALUES", patched_getHardwareInfo, orig_getHardwareInfo),
+            };
+            if (patcher.routeMultiple(index, amd_requests, address, size, true, true)) {
+                DBGLOG(MODULE_SHORT, "patched getHardwareInfo");
+            } else {
+                SYSLOG(MODULE_SHORT, "failed to patch getHardwareInfo: %d", patcher.getError());
+                patcher.clearError();
+            }
+        } else if (index == kAMDHWLibsInfo[kAmdRadeonX4000HwLibs].loadIndex) {
+            DBGLOG(MODULE_SHORT, "processing AMDRadeonX4000HWLibs");
+            // Clear the capability bit in the POLARIS22_A0 caps table (see patch data above).
+            KernelPatcher::LookupPatch patch = {&kAMDHWLibsInfo[kAmdRadeonX4000HwLibs], kCAIL_DDI_CAPS_POLARIS22_A0Original, kCAIL_DDI_CAPS_POLARIS22_A0Patched, sizeof(kCAIL_DDI_CAPS_POLARIS22_A0Original), 1};
+            patcher.applyLookupPatch(&patch);
+            if (patcher.getError() != KernelPatcher::Error::NoError) {
+                SYSLOG(MODULE_SHORT, "failed to binary patch CAIL_DDI_CAPS_POLARIS22_A0: %d", patcher.getError());
+                patcher.clearError();
+            } else {
+                DBGLOG(MODULE_SHORT, "binary patched CAIL_DDI_CAPS_POLARIS22_A0");
             }
         }
     });

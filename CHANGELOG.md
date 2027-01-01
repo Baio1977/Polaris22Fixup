@@ -2,6 +2,8 @@
 
 ## Unreleased (test-dev-V2.1)
 
+- Kext-load handler matches AMDRadeonX4000 / HWLibs by load index (no log spam), clears route errors; `getHardwareInfo` log is debug-only. Patch behavior unchanged.
+- `scripts/collect-logs.sh` also collects AGDP/modeset kernel log lines, `pmset` sleep/wake log and framebuffer/connector state (for black-screen-after-wake analysis).
 - New release flow: development branches `test-dev-V<X.Y>`, pre-releases `pre-2.0.N` counting up from the last release, and CI opens the next cycle branch after each release.
 - Unified README/CONTRIBUTING documentation for the new flow.
 
