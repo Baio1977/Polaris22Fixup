@@ -234,6 +234,7 @@ static int patched_getHardwareInfo(void *obj, uint16_t *hwInfo) {
 static void pluginStart() {
     LiluAPI::Error error;
     
+    SYSLOG(MODULE_SHORT, "version %s, build %s", xStringify(MODULE_VERSION), xStringify(BUILD_TAG));
     DBGLOG(MODULE_SHORT, "start");
     if (getKernelVersion() < KernelVersion::BigSur) {
         error = lilu.onPatcherLoad([](void *user, KernelPatcher &patcher){

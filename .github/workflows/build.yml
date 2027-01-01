@@ -33,11 +33,25 @@ jobs:
           v=$(grep -m1 'MODULE_VERSION = ' Polaris22Fixup.xcodeproj/project.pbxproj | sed 's/.*= \(.*\);/\1/')
           echo "version=$v" >> "$GITHUB_OUTPUT"
 
+      - name: Compute release tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          series="${{ steps.ver.outputs.version }}"
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            tag="V$series"
+          else
+            n=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 500 --json tagName -q '.[].tagName' | grep -c "^pre-$series\." || true)
+            tag="pre-$series.$((n+1))"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
       - name: Build
-        run: xcodebuild -project Polaris22Fixup.xcodeproj -configuration Release CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" build
+        run: xcodebuild -project Polaris22Fixup.xcodeproj -configuration Release CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" BUILD_TAG="${{ steps.tag.outputs.tag }}" build
 
       - name: Build Debug
-        run: xcodebuild -project Polaris22Fixup.xcodeproj -configuration Debug CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" build
+        run: xcodebuild -project Polaris22Fixup.xcodeproj -configuration Debug CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" BUILD_TAG="${{ steps.tag.outputs.tag }}" build
 
       - name: Static analysis
         if: github.ref == 'refs/heads/dev'
@@ -54,9 +68,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          series="${{ steps.ver.outputs.version }}"
-          n=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 500 --json tagName -q '.[].tagName' | grep -c "^pre-$series\." || true)
-          tag="pre-$series.$((n+1))"
+          tag="${{ steps.tag.outputs.tag }}"
           printf 'Pre-release %s for testing. Built from `%s`.\n\n<details><summary>Italiano</summary>\n\nPre-release %s per i test. Compilata da `%s`.\n\n</details>\n' "$tag" "${GITHUB_SHA::7}" "$tag" "${GITHUB_SHA::7}" > notes.md
           gh release create "$tag" out/*.zip --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --prerelease --title "$tag" --notes-file notes.md
@@ -66,7 +78,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="V${{ steps.ver.outputs.version }}"
+          tag="${{ steps.tag.outputs.tag }}"
           printf 'Official release %s. See CHANGELOG.md for details.\n\n<details><summary>Italiano</summary>\n\nRelease ufficiale %s. Vedi CHANGELOG.md per i dettagli.\n\n</details>\n' "$tag" "$tag" > notes.md
           gh release create "$tag" out/*.zip --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md

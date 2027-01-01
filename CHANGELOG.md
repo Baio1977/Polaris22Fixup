@@ -5,6 +5,7 @@
 - Standardized against Lilu 1.7.3 / current MacKernelSDK: `_cs_validate_*` hooks now use `RouteRequest` + `routeMultipleLong` (the deprecated `routeFunctionLong` is gone), as WhateverGreen does.
 - Minimum Lilu raised to 1.7.3; `CURRENT_PROJECT_VERSION` now follows `MODULE_VERSION`.
 - Removed C99 designators and an unused variable; fixed a broken `getHardwareInfo` debug log.
+- Each build now embeds its release tag (e.g. `pre-1.4.0.3`): logged at boot (`version X, build Y`) and shown in the kext `CFBundleGetInfoString`. Local builds report `local`.
 - Patch patterns and behavior are unchanged from 1.4.0.
 
 <details><summary>Italiano</summary>
@@ -12,6 +13,7 @@
 - Standardizzato su Lilu 1.7.3 / MacKernelSDK attuale: gli hook `_cs_validate_*` usano `RouteRequest` + `routeMultipleLong` (rimosso `routeFunctionLong` deprecato), come WhateverGreen.
 - Lilu minimo portato a 1.7.3; `CURRENT_PROJECT_VERSION` segue `MODULE_VERSION`.
 - Rimossi designatori C99 e una variabile inutilizzata; corretto il log debug di `getHardwareInfo`.
+- Ogni build incorpora il proprio tag di release (es. `pre-1.4.0.3`): scritto nel log al boot (`version X, build Y`) e in `CFBundleGetInfoString`. Le build locali riportano `local`.
 - Pattern e comportamento invariati rispetto alla 1.4.0.
 
 </details>
