@@ -2,8 +2,13 @@
 # Collects Polaris22Fixup debug logs into text files on the Desktop.
 # dmesg needs sudo (run this script from Terminal).
 # Run after booting with -liludbg -wegdbg -polaris22dbg (DEBUG kexts).
+# Usage: ./scripts/collect-logs.sh [--deep]
+#   --deep  invasive debug: full unfiltered logs, whole ioreg, kext/bundle
+#           checks, EFI/OpenCore info. Bigger output, may contain system details.
 set -u
+deep=0; [ "${1:-}" = "--deep" ] && deep=1
 out="$HOME/Desktop/Polaris22Fixup-logs-$(date +%Y%m%d-%H%M%S)"
+[ $deep -eq 1 ] && out="$out-DEEP"
 mkdir -p "$out"
 filter='polaris22|Lilu|WhateverGreen|WEG|AMDMTL|AMDRadeon|AMDSupport|AtiAppleCail|AGDP'
 
@@ -16,5 +21,22 @@ grep -iE "$filter" "$out/dmesg-full.txt" > "$out/dmesg-filtered.txt"
 log show --last boot --predicate 'sender == "kernel"' 2>&1 | grep -iE "$filter" > "$out/kernel-log-filtered.txt"
 log show --last boot --predicate 'eventMessage CONTAINS[c] "Metal" OR process == "WindowServer"' 2>&1 | tail -n 3000 > "$out/metal-windowserver.txt"
 ls -1t /Library/Logs/DiagnosticReports 2>/dev/null | grep -iE 'panic|kernel' | head -5 > "$out/panic-reports.txt"
+
+if [ $deep -eq 1 ]; then
+  log show --last boot --info --debug > "$out/deep-unified-log-boot.txt" 2>&1
+  log show --last boot --info --debug --predicate 'sender == "kernel"' > "$out/deep-kernel-log-boot.txt" 2>&1
+  ioreg -l -w0 > "$out/deep-ioreg-full.txt" 2>&1
+  ioreg -p IODeviceTree -l -w0 > "$out/deep-ioreg-devicetree.txt" 2>&1
+  ioreg -r -c IOPCIDevice -l -w0 > "$out/deep-ioreg-pci.txt" 2>&1
+  kextstat > "$out/deep-kextstat-all.txt" 2>&1
+  kmutil showloaded --show-kernel-components no > "$out/deep-kmutil-showloaded.txt" 2>&1
+  system_profiler SPPCIDataType SPDisplaysDataType SPHardwareDataType SPSoftwareDataType > "$out/deep-profiler.txt" 2>&1
+  nvram -p > "$out/deep-nvram.txt" 2>&1
+  csrutil status > "$out/deep-sip.txt" 2>&1
+  ls -la /Library/Extensions /System/Library/Extensions 2>/dev/null | grep -iE 'lilu|whatever|polaris|AMD' > "$out/deep-kext-files.txt"
+  ls -la /private/var/db/dyld/ /System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/ > "$out/deep-dyld-cache.txt" 2>&1
+  ls -1t /Library/Logs/DiagnosticReports "$HOME/Library/Logs/DiagnosticReports" 2>/dev/null | head -30 > "$out/deep-diagnostic-reports.txt"
+  cp /Library/Logs/DiagnosticReports/*.panic "$out/" 2>/dev/null
+fi
 
 echo "Logs written to $out"
