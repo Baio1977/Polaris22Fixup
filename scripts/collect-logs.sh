@@ -22,8 +22,14 @@ log show --last boot --predicate 'sender == "kernel"' 2>&1 | grep -iE "$filter" 
 log show --last boot --predicate 'eventMessage CONTAINS[c] "Metal" OR process == "WindowServer"' 2>&1 | tail -n 3000 > "$out/metal-windowserver.txt"
 ls -1t /Library/Logs/DiagnosticReports 2>/dev/null | grep -iE 'panic|kernel' | head -5 > "$out/panic-reports.txt"
 # Sleep/wake and display-policy diagnostics (black screen after wake): AGDP, modeset callbacks, power log.
-log show --last boot --predicate 'sender == "kernel"' 2>&1 | grep -iE 'AGDP::|ModesetCallback|ValidateModeTiming|AMD9500|FB:[0-9]' > "$out/agdp-modeset.txt"
-pmset -g log 2>&1 | grep -iE 'Sleep|Wake|DarkWake|Display' | tail -n 200 > "$out/pmset-wake.txt"
+grep -E 'Event:(ModesetCallback|ChangeWakeProbe)|VendorEventHandler' "$out/dmesg-full.txt" | grep -v 'Event:ValidateModeTiming' > "$out/agdp-modeset.txt"
+grep -c 'Event:ValidateModeTiming' "$out/dmesg-full.txt" > "$out/agdp-validatemodetiming-count.txt"
+# Wake timeline from dmesg: power transitions, display changes, TB/PCIe resume, Polaris22 hooks.
+grep -E 'PMRD: (PowerChangeDone|dark wake|DarkWake|System sleep|kIOMessageSystemHasPoweredOn to com.apple.driver.AppleGraphicsDevicePolicy|Added IODisplayWrangler|power clamp removed IODisplayWrangler)|Event:(ModesetCallback|ChangeWakeProbe)|prePCIWake - Waited|AppleThunderbolt.*(fail|error|timeout)|polaris22|Polaris22|Wake reason|PCI configuration|PCIe.*(link|fail|timeout)|IOFramebuffer.*(hotplug|plug)|AMDFramebuffer.*(detect|connect)' "$out/dmesg-full.txt" > "$out/wake-timeline.txt"
+pmset -g log 2>&1 | grep -iE 'Sleep|Wake|DarkWake|Display|Kernel Client Acks|Assertions|Notification' | tail -n 600 > "$out/pmset-wake.txt"
+{ echo "## pmset -g"; pmset -g; echo; echo "## assertions"; pmset -g assertions; echo; echo "## wake reasons"; pmset -g stats; pmset -g powerstate 2>&1 | grep -iE 'IGPU|PEGP|GFX|AMD|display|Thunder|TBDU|NHI|XHC|XDCI'; } > "$out/pmset-state.txt" 2>&1
+{ echo "## IODisplayConnect (monitors seen by macOS)"; ioreg -l -w0 -r -c IODisplayConnect; echo; echo "## displays"; system_profiler SPDisplaysDataType; echo; echo "## thunderbolt"; system_profiler SPThunderboltDataType 2>&1; echo; echo "## WindowServer displays"; ioreg -l -w0 2>/dev/null | grep -iE 'IODisplayEDID"|DisplayProductName|DisplayVendorID|IOFBCurrentPixelClock'; } > "$out/display-state.txt" 2>&1
+{ echo "## hit counters/hooks (Polaris22Fixup)"; grep -iE 'polaris22' "$out/dmesg-full.txt" | tail -n 80; echo; echo "## boot vs wake counts"; printf 'ModesetCallback: '; grep -c 'Event:ModesetCallback' "$out/dmesg-full.txt"; printf 'ChangeWakeProbe: '; grep -c 'Event:ChangeWakeProbe' "$out/dmesg-full.txt"; printf 'TB link training failed: '; grep -c 'trained = 0' "$out/dmesg-full.txt"; } > "$out/summary-counters.txt" 2>&1
 ioreg -r -c AMDRadeonX4000_AMDGraphicsAccelerator -l -w0 > "$out/accelerator-state.txt" 2>&1
 ioreg -l -w0 2>/dev/null | grep -iE 'AMD9500|IOFBDisplay|connector-type|IOFBCurrentPixelClock' > "$out/framebuffer-connectors.txt"
 
